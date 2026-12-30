@@ -1,0 +1,63 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gl.installer" android:versionCode="3" android:versionName="1.0.2">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <application android:label="GL Installer" android:icon="@mipmap/ic_launcher"
+        android:theme="@style/InstallerTheme" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Recognized package MIME types: APK, split packages, and ZIP sets.
+                 Accepting ACTION_INSTALL_PACKAGE handles sources that use the
+                 install action rather than ACTION_VIEW. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="android.intent.action.INSTALL_PACKAGE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.OPENABLE"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/vnd.android.package-archive"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/x-apk"/>
+                <data android:mimeType="application/x-apks"/>
+                <data android:mimeType="application/x-apkm"/>
+                <data android:mimeType="application/x-xapk"/>
+            </intent-filter>
+            <!-- Some download/file managers supply only generic binary MIME;
+                 MainActivity checks the actual file extension and rejects
+                 unrelated files before installing anything. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.OPENABLE"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+            <!-- INSTALL_PACKAGE may arrive with a content URI and no MIME. -->
+            <intent-filter>
+                <action android:name="android.intent.action.INSTALL_PACKAGE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+            </intent-filter>
+            <!-- Explicit, GL-specific handoff for APKS/APKM/XAPK (whose MIME may be generic). -->
+            <intent-filter>
+                <action android:name="com.gl.installer.INSTALL_FILE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.android.package-archive"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name=".InstallReceiver" android:exported="false"/>
+    </application>
+</manifest>

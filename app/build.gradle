@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.gl.installer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.gl.installer'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '1.0.2'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Release signing keys must never be committed to the repository.
+    def keyPath = System.getenv('GL_KEYSTORE_FILE')
+    def storePass = System.getenv('GL_STORE_PASSWORD')
+    def keyAliasValue = System.getenv('GL_KEY_ALIAS')
+    def keyPass = System.getenv('GL_KEY_PASSWORD')
+    if (keyPath && storePass && keyAliasValue && keyPass) {
+        signingConfigs {
+            glRelease {
+                storeFile file(keyPath)
+                storePassword storePass
+                keyAlias keyAliasValue
+                keyPassword keyPass
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.glRelease; minifyEnabled false } }
+    } else {
+        buildTypes { release { minifyEnabled false } }
+    }
+}
